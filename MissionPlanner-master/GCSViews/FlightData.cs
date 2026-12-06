@@ -749,10 +749,12 @@ namespace MissionPlanner.GCSViews
             if (String.IsNullOrEmpty(tabs) || TabListOriginal == null || TabListOriginal.Count == 0)
                 return;
 
-            string[] tabarray = tabs.Split(';');
+            var tabarray = new List<string>(tabs.Split(';'));
 
-            if (tabarray.Length == 0)
+            if (tabarray.Count == 0)
                 return;
+
+            EnsureGarudaTabIncluded(tabarray);
 
             tabControlactions.TabPages.Clear();
 
@@ -777,6 +779,15 @@ namespace MissionPlanner.GCSViews
                 if(!added)
                     log.Debug("not added to tabControlactions " + tabname);
             }
+        }
+
+        public static void EnsureGarudaTabIncluded(IList<string> tabNames)
+        {
+            if (tabNames == null)
+                throw new ArgumentNullException(nameof(tabNames));
+
+            if (!tabNames.Contains("tabGarudaVtol"))
+                tabNames.Add("tabGarudaVtol");
         }
 
         public void updateDisplayView()
