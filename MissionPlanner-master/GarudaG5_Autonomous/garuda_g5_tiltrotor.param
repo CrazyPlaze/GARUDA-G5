@@ -1,0 +1,75 @@
+# GARUDA G5 - 4-Motor Vectored-Tiltrotor VTOL Parameter File
+# Flight Controller: Cube Orange+ (ArduPlane / QuadPlane 4.5+)
+# Home Default: 13.03297 N, 77.59218 E
+
+# --- QuadPlane & 4-Motor Tiltrotor Configuration ---
+Q_ENABLE        1
+Q_FRAME_CLASS   1       # Quad
+Q_FRAME_TYPE    1       # X frame
+Q_TILT_MASK     15      # All 4 motors tilt (bits 0..3 = 1+2+4+8 = 15)
+Q_TILT_TYPE     2       # Continuous / Vectored tilt
+Q_TILT_MAX      45      # Max tilt angle during transition (deg)
+Q_TILT_RATE_UP  20      # Tilt-up rate (deg/s)
+Q_TILT_RATE_DN  15      # Tilt-forward rate (deg/s)
+Q_TILT_YAW_ANGLE 15     # Vectored yaw authority in hover
+Q_TRANSITION_MS 5000    # Transition timeout (ms)
+
+# --- Automatic Crash / Stall Recovery (Motors Up Assist) ---
+Q_ASSIST_SPEED  14      # Engage lift motors if airspeed drops below 14 m/s
+Q_ASSIST_ANGLE  35      # Engage lift motors if roll/pitch exceeds 35 deg
+Q_ASSIST_ALT    15      # Engage lift motors if altitude drops below 15 m in FBW/AUTO
+Q_ASSIST_DELAY  0.5     # Fast 0.5s assist trigger
+
+# --- PWM Output Mapping (14 Channels: 4 ESC + 4 Tilt + 6 Flaps/Surfaces) ---
+# MAIN1-4 (FMU): Lift/Cruise Motors (DShot600 or OneShot)
+SERVO1_FUNCTION 33      # Motor1 (Front-Right)
+SERVO2_FUNCTION 34      # Motor2 (Rear-Left)
+SERVO3_FUNCTION 35      # Motor3 (Front-Left)
+SERVO4_FUNCTION 36      # Motor4 (Rear-Right)
+# MAIN5-8 (FMU): 4x 60kg Tilt Servos
+SERVO5_FUNCTION 41      # TiltServo1 (Motor1)
+SERVO6_FUNCTION 42      # TiltServo2 (Motor2)
+SERVO7_FUNCTION 43      # TiltServo3 (Motor3)
+SERVO8_FUNCTION 44      # TiltServo4 (Motor4)
+# AUX1-6 (IO, 50Hz analog-safe for MG995): Flaps & Control Surfaces
+SERVO9_FUNCTION  4      # Aileron Left
+SERVO10_FUNCTION 4      # Aileron Right (or Flaperon)
+SERVO11_FUNCTION 19     # Elevator
+SERVO12_FUNCTION 21     # Rudder
+SERVO13_FUNCTION 2      # Flap Left
+SERVO14_FUNCTION 2      # Flap Right
+
+# --- Sensors: Here4 (DroneCAN), ASPD-DLVR (I2C), TF02-Pro (UART), SF45/B (MAVLink/UART) ---
+CAN_P1_DRIVER   1       # CubePilot Here4 on CAN1
+GPS_TYPE        9       # DroneCAN GPS
+ARSPD_TYPE      1       # Mateksys ASPD-DLVR (I2C)
+ARSPD_USE       1
+ARSPD_FBW_MIN   13
+ARSPD_FBW_MAX   28
+
+# Benewake TF02-Pro Downward LiDAR on SERIAL4
+SERIAL4_PROTOCOL 9      # Rangefinder
+SERIAL4_BAUD     115    # 115200
+RNGFND1_TYPE     20     # Benewake TFminiPlus/TF02-Pro
+RNGFND1_MIN_CM   10
+RNGFND1_MAX_CM   4000
+RNGFND1_ORIENT   25     # Downward
+
+# Lightware SF45/B Rotating LiDAR via Jetson Orin Nano (MAVLink OBSTACLE_DISTANCE on TELEM2/SERIAL2)
+SERIAL2_PROTOCOL 2      # MAVLink2 to Jetson Orin Nano
+SERIAL2_BAUD     921    # 921600
+PRX1_TYPE        2      # MAVLink Proximity (set to 8 if SF45/B wired directly to FC)
+OA_TYPE          1      # BendyRuler Dynamic Path Replanning
+OA_MARGIN_MAX    8      # 8m obstacle clearance
+AVOID_ENABLE     7      # Enable all avoidance sources
+
+# --- RC (RadioMaster ER8 CRSF) & Failsafes ---
+SERIAL6_PROTOCOL 23     # RCIN (CRSF from ER8)
+Q_RTL_MODE       1      # Always perform VTOL RTL (fly home & vertical land)
+RTL_AUTOLAND     2
+FS_GCS_ENABL     1      # RTL on GCS link loss
+FS_SHORT_ACTN    0
+FS_LONG_ACTN     1      # RTL on RC loss
+BATT_MONITOR     4
+BATT_FS_LOW_ACT  2      # RTL on Low Battery
+BATT_FS_CRT_ACT  1      # Land on Critical Battery
