@@ -1,0 +1,32 @@
+[
+  {
+    "name": "gstreamer_cli",
+    "file": "gstreamer_cli-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "117e294fce898fbd8e853557938bf2c06e33a822f9935cac5dc113699b0dd2df",
+    "url": "https://files.pythonhosted.org/packages/8c/4f/a8417a538cce5e9769867e6c585bd690458d7b34fa7c4491daf73650766a/gstreamer_cli-1.28.9-cp39-abi3-win_amd64.whl"
+  },
+  {
+    "name": "gstreamer_libs",
+    "file": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "624c342cea158a877832fc238adc3223327aaf0f36582f4e3007229de4308157",
+    "url": "https://files.pythonhosted.org/packages/02/59/e1e66a76286e538cb250a7a0bd57656933f5844d8ee77519b67102dcabcf/gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl"
+  },
+  {
+    "name": "gstreamer_ext_runtime",
+    "file": "gstreamer_ext_runtime-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "dd9994cd35777c02a740a09063094021772ac0d2386998d722e65c09e8e0aafd",
+    "url": "https://files.pythonhosted.org/packages/25/e9/1b3d79c7205788cd064c99762f4649ffb57c413c5eb0d48163c1b765ce7a/gstreamer_ext_runtime-1.28.9-cp39-abi3-win_amd64.whl"
+  },
+  {
+    "name": "gstreamer_plugins",
+    "file": "gstreamer_plugins-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "b2f66ed28b6b45f5390cbe026474dfd7bf152c81218d038e59cff34e95ec5897",
+    "url": "https://files.pythonhosted.org/packages/12/c5/06069d55e4a1c7382db21976485e818e741d8003579f7b806f6eb193796b/gstreamer_plugins-1.28.9-cp39-abi3-win_amd64.whl"
+  },
+  {
+    "name": "gstreamer_plugins_libs",
+    "file": "gstreamer_plugins_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "28d92c207de093461d1711ea2c5f2ca1f66bd62b79017e335f7d751fa1965629",
+    "url": "https://files.pythonhosted.org/packages/51/ce/6e7b0fac572ac563bc99bbd0345c69f470ea6c43ff9ff0bc512e977e048e/gstreamer_plugins_libs-1.28.9-cp39-abi3-win_amd64.whl"
+  }
+]

@@ -1,0 +1,98 @@
+[
+  {
+    "component": "proxy-libintl",
+    "url": "https://codeload.github.com/frida/proxy-libintl/tar.gz/refs/tags/0.5",
+    "file": "proxy-libintl-0.5.tar.gz",
+    "sha256": "f7a1cbd7579baaf575c66f9d99fb6295e9b0684a28b095967cfda17857595303"
+  },
+  {
+    "component": "cerbero",
+    "url": "https://codeload.github.com/GStreamer/cerbero/tar.gz/refs/tags/1.28.9",
+    "file": "cerbero-1.28.9.tar.gz",
+    "sha256": "9828ad201be3a6a81ba8478e98c3262df656ea1b4e4fdb66fc25fd474408359b"
+  },
+  {
+    "component": "bzip2",
+    "url": "https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz",
+    "file": "bzip2-1.0.8.tar.gz",
+    "sha256": "ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269"
+  },
+  {
+    "component": "ffmpeg",
+    "url": "https://ffmpeg.org/releases/ffmpeg-7.1.tar.xz",
+    "file": "ffmpeg-7.1.tar.xz",
+    "sha256": "40973d44970dbc83ef302b0609f2e74982be2d85916dd2ee7472d30678a7abe6"
+  },
+  {
+    "component": "glib",
+    "url": "https://download.gnome.org/sources/glib/2.82/glib-2.82.4.tar.xz",
+    "file": "glib-2.82.4.tar.xz",
+    "sha256": "37dd0877fe964cd15e9a2710b044a1830fb1bd93652a6d0cb6b8b2dff187c709"
+  },
+  {
+    "component": "libffi",
+    "url": "https://gitlab.freedesktop.org/gstreamer/meson-ports/libffi/-/archive/meson-3.2.9999.5/libffi-meson-3.2.9999.5.tar.bz2",
+    "file": "libffi-meson-3.2.9999.5.tar.bz2",
+    "sha256": "b4d403932a8860589e571300e807e40bb4f7d9d2630c8ec19c29fb9e7b0fd227"
+  },
+  {
+    "component": "libjpeg-turbo",
+    "url": "https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.1.0/libjpeg-turbo-3.1.0.tar.gz",
+    "file": "libjpeg-turbo-3.1.0.tar.gz",
+    "sha256": "9564c72b1dfd1d6fe6274c5f95a8d989b59854575d4bbee44ade7bc17aa9bc93"
+  },
+  {
+    "component": "pcre2",
+    "url": "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.42/pcre2-10.42.tar.bz2",
+    "file": "pcre2-10.42.tar.bz2",
+    "sha256": "8d36cd8cb6ea2a4c2bb358ff6411b0c788633a2a45dabbf1aeb4b701d1b5e840"
+  },
+  {
+    "component": "orc",
+    "url": "https://gstreamer.freedesktop.org/src/orc/orc-0.4.42.tar.xz",
+    "file": "orc-0.4.42.tar.xz",
+    "sha256": "7ec912ab59af3cc97874c456a56a8ae1eec520c385ec447e8a102b2bd122c90c"
+  },
+  {
+    "component": "zlib",
+    "url": "https://zlib.net/fossils/zlib-1.3.1.tar.gz",
+    "file": "zlib-1.3.1.tar.gz",
+    "sha256": "9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23"
+  },
+  {
+    "component": "gstreamer",
+    "url": "https://gstreamer.freedesktop.org/src/gstreamer/gstreamer-1.28.9.tar.xz",
+    "file": "gstreamer-1.28.9.tar.xz",
+    "sha256": "6dbf744f583131a34845cc641e803843766a9ba80ce00378a9043fd6d8d5fb38"
+  },
+  {
+    "component": "gst-plugins-base",
+    "url": "https://gstreamer.freedesktop.org/src/gst-plugins-base/gst-plugins-base-1.28.9.tar.xz",
+    "file": "gst-plugins-base-1.28.9.tar.xz",
+    "sha256": "c1fda668b520e6aef763c0eb962c032c9fe52bce322e8b00c69b4e9e847bddc1"
+  },
+  {
+    "component": "gst-plugins-good",
+    "url": "https://gstreamer.freedesktop.org/src/gst-plugins-good/gst-plugins-good-1.28.9.tar.xz",
+    "file": "gst-plugins-good-1.28.9.tar.xz",
+    "sha256": "e518cd97483706a252e95e60312a22d23dec6f5e7673af6f5bde719c3a9ca7f4"
+  },
+  {
+    "component": "gst-plugins-bad",
+    "url": "https://gstreamer.freedesktop.org/src/gst-plugins-bad/gst-plugins-bad-1.28.9.tar.xz",
+    "file": "gst-plugins-bad-1.28.9.tar.xz",
+    "sha256": "4a4e0b7bf84f868378c48f143a7ac3a98923b488a5b74f1a35ba46bc3c43f6b1"
+  },
+  {
+    "component": "gst-libav",
+    "url": "https://gstreamer.freedesktop.org/src/gst-libav/gst-libav-1.28.9.tar.xz",
+    "file": "gst-libav-1.28.9.tar.xz",
+    "sha256": "4b3df21fa70972a80891d2298cf32c14a62c3db4483d545c7ac018230399186b"
+  },
+  {
+    "component": "gst-rtsp-server",
+    "url": "https://gstreamer.freedesktop.org/src/gst-rtsp-server/gst-rtsp-server-1.28.9.tar.xz",
+    "file": "gst-rtsp-server-1.28.9.tar.xz",
+    "sha256": "b87ed564d857a226a3135bd2c42eae7b40eb64031cb9cbce124722af92cc8b9d"
+  }
+]

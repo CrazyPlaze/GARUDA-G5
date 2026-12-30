@@ -1,0 +1,1184 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="format-detection" content="telephone=no">
+    <title>Hud</title>
+    <link rel="stylesheet" href="/mav/leaflet/leaflet.css">
+    <script src="/mav/leaflet/leaflet.js"></script>
+    <script src="/mav/map-providers.local.js"></script>
+    <script src="http://smoothiecharts.org/smoothie.js"></script>
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <script src="/mav/Cesium/Cesium.js"></script>
+
+    <script src="/mav/bundle.js"></script>
+
+    <style>
+        @import url(/mav/Cesium/Widgets/widgets.css);
+    </style>
+
+    <script type="application/x-javascript">
+
+                        var deg2rad = Math.PI / 180;
+                        var rad2deg = 180 / Math.PI;
+
+                        var pitch =70;
+                        var roll =20;
+                        var yaw = 200;
+
+                        var jsoncount=0;
+                        var socket;
+                        var socket2;
+
+                        var line1item = "cs.altasl";
+                        var line2item = "cs.ter_alt";
+
+                        function graphitem(item)
+                        {
+                            line1item = "cs."+item;
+                        }
+
+                        function init() {
+
+                        if (window.GarudaMap)
+                            GarudaMap.initialize();
+
+                                var smoothie = new SmoothieChart();
+
+                        smoothie.streamTo(document.getElementById("graphcanvas"),250);
+
+                        // Data
+                        var line1 = new TimeSeries();
+                        var line2 = new TimeSeries();
+
+            // Add to SmoothieChart
+            smoothie.addTimeSeries(line1);
+            smoothie.addTimeSeries(line2);
+
+                        if (window["WebSocket"]) {
+                            var host = "ws://"+window.location.hostname+":56781/websocket/server";
+                            if(window.location.hostname == "")
+                                host = "ws://localhost:56781/websocket/server";
+                        try{
+                        socket = new WebSocket(host);
+
+                        window.onbeforeunload = function(){ socket.close(); if (socket2) socket2.close(); }
+                        //log('WebSocket - status '+socket.readyState);
+                        socket.onopen    = function(msg){ document.getElementById("serverStatus").innerHTML = "onopen"; jsoncount=0; if(window.GarudaMap) GarudaMap.setConnectionState(true); };
+                        socket.onmessage = function(msg){
+                            jsoncount++;
+
+                            var data = JSON.parse(msg.data);
+
+                            if(data.hasOwnProperty('FrameString'))
+                            {
+                                MAV = data;
+                            }
+                            else if(data.hasOwnProperty('rateattitude'))
+                            {
+                                cs = data;
+
+                                var status = "<ul style='columns: 3;'>";
+
+                                a=1;
+
+                    var sortable = [];
+                        for (i in cs)
+                                {
+                                sortable.push(i);
+                                }
+
+                                sortable.sort(function (a, b) {
+                        return a.toLowerCase().localeCompare(b.toLowerCase());
+                    });
+
+                                for (i in sortable)
+                                {
+                                    var name = sortable[i];
+                                    var data = cs[sortable[i]];
+
+                                    if(typeof data != 'object')
+                                        status += "<li style='overflow:hidden; white-space: nowrap;'><b onclick=graphitem('" + name + "')>" + name + ":</b><br> " + data + "</li>";
+
+                                    //if(a%3==0)
+                                        //status += "<br>";
+
+                                    a++;
+                                }
+
+                                status+="</ul>";
+
+                                document.getElementById("serverStatus").innerHTML = status;
+
+                                roll = cs.roll;
+                                pitch = cs.pitch;
+                                yaw = cs.yaw;
+
+                                lat = cs.lat;
+                                lng = cs.lng;
+                                alt = cs.alt;
+
+                                var gpsStatus = Number(cs.gpsstatus);
+                                if (window.GarudaMap && isFinite(gpsStatus) && gpsStatus >= 2 &&
+                                    isFinite(Number(lat)) && isFinite(Number(lng))) {
+                                    GarudaMap.updateAircraftPosition(lat, lng, yaw);
+                                } else if (window.GarudaMap) {
+                                    GarudaMap.setGpsUnavailable();
+                                }
+
+                              line1.append(new Date().getTime(), eval(line1item));
+                              line2.append(new Date().getTime(), eval(line2item));
+
+                              addData();
+
+                            }
+                            else if(Array.isArray(data) && data.length > 0 && data[0] &&
+                                    data[0].hasOwnProperty('mission_type'))
+                            {
+                                wps = data;
+
+                                var wpscoords = [];
+                                for (i in wps)
+                                {
+                                if (wps[i].x != 0 && wps[i].y != 0)
+                                {
+                                wpscoords.push({lat: wps[i].x, lng: wps[i].y, alt: wps[i].z, frame: wps[i].frame, label: wps[i].seq });
+                                }
+                                }
+
+                                if (window.GarudaMap)
+                                    GarudaMap.updateMission(wpscoords);
+
+        var pnts = [];
+        wpscoords.forEach(function(feature)
+        {
+            pnts.push(feature.lng);
+            pnts.push(feature.lat);
+            pnts.push(feature.alt + cs.HomeAlt);
+        });
+
+         if (typeof viewer !== 'undefined') {
+            var orangeOutlined = viewer.entities.add({
+            name : 'Orange line with black outline at height and following the surface',
+            polyline : {
+                positions : Cesium.Cartesian3.fromDegreesArrayHeights(pnts),
+                width : 4,
+                material : new Cesium.PolylineOutlineMaterialProperty({
+                    color : Cesium.Color.ORANGE,
+                    outlineWidth : 2,
+                    outlineColor : Cesium.Color.BLACK
+                })
+            }
+        });
+
+        //orangeOutlined.position = Cesium.Cartesian3.fromDegrees(lng, lat);
+
+        //viewer.trackedEntity = orangeOutlined;
+        }
+
+                            } else { return; }
+
+                        };
+                        socket.onerror   = function(msg){ document.getElementById("serverStatus").innerHTML = "Error: "+msg.data; };
+                        socket.onclose   = function(msg){ document.getElementById("serverStatus").innerHTML = "Disconnected - status "+this.readyState; if(window.GarudaMap) GarudaMap.setConnectionState(false); setTimeout ( "init()", 1000 );  };
+                        }
+                        catch(ex){ if (window.console) console.log(exception);  document.getElementById("serverStatus").innerHTML = ex; }
+                        } else {
+                        document.getElementById("serverStatus").innerHTML = "This browser doesnt support websockets";
+                        }
+
+                        draw();
+
+                        }
+
+                        function draw() {
+
+                        setTimeout ( "draw()", 250 );
+
+                        //pitch -= 1.2;
+                        //roll += .75;
+
+                        //if (pitch < -90)
+                        //pitch = 90;
+                        //if (roll > 180)
+                        //roll = -180;
+
+                          var canvas = document.getElementById("canvas");
+                          if (canvas.getContext) {
+                            var ctx = canvas.getContext("2d");
+
+                            ctx.save();
+
+                            ctx.translate(canvas.width/2,canvas.height/2);
+
+                            ctx.rotate(-roll * deg2rad);
+
+                            var font = "Arial";
+                            var fontsize = canvas.height/30;
+                            var fontoffset = fontsize - 10;
+
+                            var halfwidth = canvas.width/2;
+                            var halfheight = canvas.height/2;
+
+                            var every5deg = -canvas.height / 60;
+
+                            var pitchoffset = -pitch * every5deg;
+
+                            var x = Math.sin(-roll * deg2rad);
+                            var y = Math.cos(-roll * deg2rad);
+
+                     gradObj = ctx.createLinearGradient(0,-halfheight * 2 ,0, halfheight *2);
+                     gradObj.addColorStop(0.0, "Blue");
+                     var offset = 0.5 + pitchoffset / canvas.height / 2 ;
+                     if (offset < 0) {
+                        offset = 0;
+                     }
+                     if (offset > 1) {
+                        offset = 1;
+                     }
+                     gradObj.addColorStop(offset, "LightBlue");
+                     gradObj.addColorStop(offset, "#9bb824");
+                     gradObj.addColorStop(1.0, "#414f07");
+
+                     ctx.fillStyle = gradObj;
+                     ctx.rect(-halfwidth * 2, -halfheight *2, halfwidth * 4, halfheight * 4);
+                     ctx.fill();
+
+                                    var lengthshort = canvas.width / 12;
+                                    var lengthlong = canvas.width / 8;
+
+                                    for (var a = -90; a <= 90; a += 5)
+                                    {
+                                        // limit to 40 degrees
+                                        if (a >= pitch - 34 && a <= pitch + 25)
+                                        {
+                                            if (a % 10 == 0)
+                                            {
+                                                if (a == 0)
+                                                {
+                                                    DrawLine(ctx,"White",4, canvas.width / 2 - lengthlong - halfwidth, pitchoffset + a * every5deg, canvas.width / 2 + lengthlong - halfwidth, pitchoffset + a * every5deg);
+                                                }
+                                                else
+                                                {
+                                                    DrawLine(ctx,"White",4, canvas.width / 2 - lengthlong - halfwidth, pitchoffset + a * every5deg, canvas.width / 2 + lengthlong - halfwidth, pitchoffset + a * every5deg);
+                                                }
+                                                drawstring(ctx, a, font, fontsize + 2, "White", canvas.width / 2 - lengthlong - 30 - halfwidth - (fontoffset * 1.7), pitchoffset + a * every5deg - 8 - fontoffset);
+                                            }
+                                            else
+                                            {
+                                                DrawLine(ctx,"White",4, canvas.width / 2 - lengthshort - halfwidth, pitchoffset + a * every5deg, canvas.width / 2 + lengthshort - halfwidth, pitchoffset + a * every5deg);
+                                            }
+                                        }
+                                    }
+
+                                    lengthlong = canvas.height / 66;
+
+                                    var extra = canvas.height / 15 * 4.9;
+
+                                    var lengthlongex = lengthlong + 2;
+
+                     var pointlist = new Array();
+                     pointlist[0] = 0;
+                     pointlist[1] = -lengthlongex * 2 - extra;
+                     pointlist[2] = -lengthlongex;
+                     pointlist[3] = -lengthlongex - extra;
+                     pointlist[4] = lengthlongex;
+                     pointlist[5] = -lengthlongex - extra;
+
+                        DrawPolygon(ctx,"RED",4,pointlist)
+
+                                        for (var a = -60; a <= 60; a += 15)
+                                    {
+                                        ctx.restore();
+                                        ctx.save();
+                                        ctx.translate(canvas.width / 2, canvas.height / 2);
+                                        ctx.rotate(a * deg2rad);
+                                        drawstring(ctx, a.toString(), font, fontsize, "White", 0 - 6 - fontoffset, -lengthlong * 8 - extra + 10);
+                                        DrawLine(ctx,"White",4, 0, -lengthlong * 3 - extra, 0,
+                                        -lengthlong * 3 - extra - lengthlong);
+
+                                    }
+
+                                    ctx.restore();
+                                    ctx.save();
+
+                                    DrawEllipse(ctx,"red",4,halfwidth - 10, halfheight - 10, 20, 20);
+                                    DrawLine(ctx,"red",4, halfwidth - 10 - 10, halfheight, halfwidth - 10, halfheight);
+                                    DrawLine(ctx,"red",4, halfwidth - 10 + 20, halfheight, halfwidth - 10 + 20 + 10, halfheight);
+                                    DrawLine(ctx,"red",4, halfwidth - 10 + 20 / 2,  halfheight - 10, halfwidth - 10 + 20 / 2,  halfheight - 10 - 10);
+
+              ///////////////////////
+
+              var headbg = {Left:0, Top: 0, Width: canvas.width - 0, Height: canvas.height / 14, Bottom: canvas.height / 14,  Right: canvas.width - 0 };
+
+              _targetheading = yaw;
+              _heading = yaw;
+              _groundcourse = yaw;
+
+              DrawRectangle(ctx,"black", headbg);
+
+                                //FillRectangle(ctx,"", headbg);
+
+                                //bottom line
+                                DrawLine(ctx, "white", 2, headbg.Left + 5, headbg.Bottom - 5, headbg.Width - 5,
+                                    headbg.Bottom - 5);
+
+                                var space = (headbg.Width - 10) / 120.0;
+                                var start = Math.round((_heading - 60), 1);
+
+                                // draw for outside the 60 deg
+                                if (_targetheading < start)
+                                {
+
+                                    DrawLine(ctx,"green", 2, headbg.Left + 5 + space * 0, headbg.Bottom,
+                                        headbg.Left + 5 + space * (0), headbg.Top);
+                                }
+                                if (_targetheading > _heading + 60)
+                                {
+
+                                    DrawLine(ctx,"green", 2, headbg.Left + 5 + space * 60, headbg.Bottom,
+                                        headbg.Left + 5 + space * (60), headbg.Top);
+                                }
+
+                                for (var a = start; a <= _heading + 60; a += 1)
+                                {
+                                    // target heading
+                                    if (( (a + 360) % 360) ==  Math.round(_targetheading))
+                                    {
+
+                                        DrawLine(ctx,"green", 2, headbg.Left + 5 + space * (a - start),
+                                            headbg.Bottom, headbg.Left + 5 + space * (a - start), headbg.Top);
+                                    }
+
+                                    if (( (a + 360) % 360) ==  Math.round(_groundcourse))
+                                    {
+
+                                        DrawLine(ctx,"black", 2, headbg.Left + 5 + space * (a - start),
+                                            headbg.Bottom, headbg.Left + 5 + space * (a - start), headbg.Top);
+
+                                    }
+
+                                    if ( a % 15 == 0)
+                                    {
+                                        //Console.WriteLine(a + " " + Math.Round(a, 1, MidpointRounding.AwayFromZero));
+                                        //Console.WriteLine(space +" " + a +" "+ (headbg.Left + 5 + space * (a - start)));
+                                        DrawLine(ctx,"white", 2, headbg.Left + 5 + space * (a - start),
+                                            headbg.Bottom - 5, headbg.Left + 5 + space * (a - start), headbg.Bottom - 10);
+                                        var disp =  a;
+                                        if (disp < 0)
+                                            disp += 360;
+                                        disp = disp % 360;
+                                        if (disp == 0)
+                                        {
+                                            drawstring(ctx, "N", font, fontsize + 4, "white",
+                                                headbg.Left - 5 + space * (a - start) - fontoffset,
+                                                headbg.Bottom - 24 -  (fontoffset * 1.7));
+                                        }
+                                        else if (disp == 45)
+                                        {
+                                            drawstring(ctx, "NE", font, fontsize + 4, "white",
+                                                headbg.Left - 5 + space * (a - start) - fontoffset,
+                                                headbg.Bottom - 24 -  (fontoffset * 1.7));
+                                        }
+                                        else if (disp == 90)
+                                        {
+                                            drawstring(ctx, "E", font, fontsize + 4, "white",
+                                                headbg.Left - 5 + space * (a - start) - fontoffset,
+                                                headbg.Bottom - 24 -  (fontoffset * 1.7));
+                                        }
+                                        else if (disp == 135)
+                                        {
+                                            drawstring(ctx, "SE", font, fontsize + 4, "white",
+                                                headbg.Left - 5 + space * (a - start) - fontoffset,
+                                                headbg.Bottom - 24 -  (fontoffset * 1.7));
+                                        }
+                                        else if (disp == 180)
+                                        {
+                                            drawstring(ctx, "S", font, fontsize + 4, "white",
+                                                headbg.Left - 5 + space * (a - start) - fontoffset,
+                                                headbg.Bottom - 24 -  (fontoffset * 1.7));
+                                        }
+                                        else if (disp == 225)
+                                        {
+                                            drawstring(ctx, "SW", font, fontsize + 4, "white",
+                                                headbg.Left - 5 + space * (a - start) - fontoffset,
+                                                headbg.Bottom - 24 -  (fontoffset * 1.7));
+                                        }
+                                        else if (disp == 270)
+                                        {
+                                            drawstring(ctx, "W", font, fontsize + 4, "white",
+                                                headbg.Left - 5 + space * (a - start) - fontoffset,
+                                                headbg.Bottom - 24 -  (fontoffset * 1.7));
+                                        }
+                                        else if (disp == 315)
+                                        {
+                                            drawstring(ctx, "NW", font, fontsize + 4, "white",
+                                                headbg.Left - 5 + space * (a - start) - fontoffset,
+                                                headbg.Bottom - 24 -  (fontoffset * 1.7));
+                                        }
+                                        else
+                                        {
+                                            drawstring(ctx, Math.round(disp % 360,0), font, fontsize,
+                                                "white", headbg.Left - 5 + space * (a - start) - fontoffset,
+                                                headbg.Bottom - 24 -  (fontoffset * 1.7));
+                                        }
+                                    }
+                                    else if ( a % 5 == 0)
+                                    {
+                                        DrawLine(ctx,"white", 2, headbg.Left + 5 + space * (a - start),
+                                            headbg.Bottom - 5, headbg.Left + 5 + space * (a - start), headbg.Bottom - 10);
+                                    }
+                                }
+
+                          }
+
+                        }
+                        function DrawEllipse(ctx,color,linewidth,x1,y1,width,height) {
+                            ctx.lineWidth = linewidth;
+                            ctx.strokeStyle = color;
+                            ctx.beginPath();
+                            ctx.moveTo(x1 + width / 2,y1 + height);
+                                            var x, y;
+                                    for (var i = 0; i <= 360; i += 1)
+                                    {
+                                        x = Math.sin(i * deg2rad) * width / 2;
+                                        y = Math.cos(i * deg2rad) * height  / 2;
+                                        x = x + x1 + width / 2;
+                                        y = y + y1 + height / 2;
+                                        ctx.lineTo(x,y);
+                                    }
+
+                            //ctx.moveTo(x1,y1);
+
+                            ctx.stroke();
+                            ctx.closePath();
+                        }
+                        function DrawLine(ctx,color,width,x1,y1,x2,y2) {
+                            ctx.lineWidth = width;
+                            ctx.strokeStyle = color;
+                            ctx.beginPath();
+                            ctx.moveTo(x1,y1);
+                            ctx.lineTo(x2,y2);
+                            ctx.stroke();
+                            ctx.closePath();
+                        }
+                        function DrawPolygon(ctx,color,width,list) {
+                            ctx.lineWidth = width;
+                            ctx.strokeStyle = color;
+                            ctx.beginPath();
+                            ctx.moveTo(list[0],list[1]);
+                            for ( var i=2, len=list.length; i<len; i+=2 ){
+                                ctx.lineTo(list[i],list[i+1]);
+                            }
+                            ctx.lineTo(list[0],list[1]);
+                            ctx.stroke();
+                            ctx.closePath();
+                        }
+                        function DrawRectangle(ctx,color, headbg) {
+                            DrawLine(ctx,color,2,headbg.Left, headbg.Top, headbg.Right, headbg.Top);
+                            DrawLine(ctx,color,2,headbg.Right, headbg.Top, headbg.Right, headbg.Bottom);
+                            DrawLine(ctx,color,2,headbg.Right, headbg.Bottom, headbg.Left, headbg.Bottom);
+                            DrawLine(ctx,color,2,headbg.Left, headbg.Bottom, headbg.Left, headbg.Top);
+                        }
+                        function  drawstring(ctx,string,font,fontsize,color,x,y) {
+                            ctx.font = fontsize + "pt "+font;
+                            ctx.fillStyle = color;
+                            ctx.fillText(string,x,y + fontsize);
+                                                               }
+    </script>
+    <style>
+        html, body { height: 100%; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        #hudLayout { display: flex; height: 100%; width: 100%; overflow: hidden; background: #101923; }
+        #telemetryPanel { flex: 0 0 500px; height: 100%; overflow: auto; color: #e8eef5; background: #101923; }
+        #telemetryPanel input { max-width: 150px; }
+        #serverStatus { width: 500px; overflow-y: auto; }
+        #mapPanel { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; min-width: 320px; height: 100%; background: #1b2733; }
+        #mapToolbar { position: relative; z-index: 1000; display: flex; align-items: center; flex-wrap: wrap; gap: 7px; padding: 8px; color: #edf3fa; background: #172330; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+        .map-layer-group, .map-action-group { display: flex; gap: 4px; }
+        .map-toolbar-button, .map-layer { min-height: 32px; border: 1px solid #536474; border-radius: 4px; padding: 5px 9px; color: #edf3fa; background: #263746; cursor: pointer; }
+        .map-layer.active { border-color: #51b7e8; background: #17668a; }
+        .map-toolbar-button:hover, .map-layer:hover { background: #34516a; }
+        .map-toolbar-button:disabled, .map-layer:disabled { opacity: .48; cursor: not-allowed; }
+        #mapSearchForm { display: flex; gap: 4px; margin: 0; }
+        #mapSearch { width: 190px; min-height: 30px; border: 1px solid #617486; border-radius: 4px; padding: 4px 7px; }
+        #mapSearchMessage { max-width: 350px; font-size: 11px; color: #c4d2df; }
+        #searchResults { position: absolute; top: 100%; left: 260px; z-index: 1100; display: flex; flex-direction: column; max-width: 360px; max-height: 220px; overflow: auto; background: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.35); }
+        .search-result { border: 0; border-bottom: 1px solid #d5dce3; padding: 8px; text-align: left; background: white; cursor: pointer; }
+        .search-result:hover { background: #e8f4fa; }
+        #mapViewport { position: relative; flex: 1 1 auto; min-height: 0; }
+        #map { position: absolute; inset: 0; background: #dce5eb; }
+        #mapControls { position: absolute; top: 12px; right: 12px; z-index: 800; display: flex; flex-direction: column; gap: 5px; }
+        #mapControls button { min-width: 38px; min-height: 36px; border: 1px solid #536474; border-radius: 4px; color: #edf3fa; background: #172330; font-size: 18px; cursor: pointer; }
+        #mapControls button:disabled { opacity: .5; cursor: not-allowed; }
+        #mapStatusBar { position: absolute; right: 8px; bottom: 8px; left: 8px; z-index: 800; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 14px; padding: 7px 9px; border-radius: 4px; color: #fff; background: rgba(16,25,35,.88); font-size: 12px; pointer-events: none; }
+        #mapStatus[data-state="error"] { color: #ffb7b7; }
+        #mapStatus[data-state="warning"] { color: #ffe19a; }
+        #mapStatus[data-state="ready"] { color: #9ce7b0; }
+        #mapLoading { position: absolute; top: 12px; left: 12px; z-index: 800; display: none; padding: 7px 10px; border-radius: 4px; color: #fff; background: rgba(16,25,35,.88); }
+        .aircraft-icon-wrap, .mission-marker-wrap { border: 0; background: transparent; }
+        .aircraft-arrow { width: 0; height: 0; margin: 2px; border-right: 12px solid transparent; border-bottom: 26px solid #e33b36; border-left: 12px solid transparent; filter: drop-shadow(0 1px 2px #111); }
+        .mission-marker-label { display: block; width: 27px; height: 27px; border: 2px solid #fff; border-radius: 50%; color: #10202b; background: #ffd166; box-shadow: 0 1px 4px #333; font-size: 11px; font-weight: bold; line-height: 23px; text-align: center; }
+        .mission-marker-wrap.home .mission-marker-label { color: #fff; background: #2b8a57; }
+        #mapPanel:fullscreen { width: 100%; height: 100%; }
+        @media (max-width: 900px) {
+            #telemetryPanel { flex-basis: 340px; }
+            #serverStatus { width: 340px; }
+            #searchResults { left: 8px; }
+        }
+    </style>
+</head>
+
+<body onload="init();">
+    <div id="hudLayout">
+        <aside id="telemetryPanel">
+            <div>
+                <canvas id="canvas" width="500" height="375">
+                    <p>This HUD requires a browser with HTML5 canvas support.</p>
+                </canvas><br>
+                Lat: <input id="latbox" name="lat" value="" readonly />
+                Long: <input id="lngbox" name="long" value="" readonly />
+                <br />
+                <canvas id="graphcanvas" width="500" height="80"></canvas><br />
+                <div id="curve_chart" style="width: 500px; height: 200px;"></div>
+            </div>
+            <div id="serverStatus"></div>
+        </aside>
+        <main id="mapPanel">
+            <div id="mapToolbar">
+                <div class="map-layer-group" role="group" aria-label="Map layer">
+                    <button class="map-layer active" type="button" data-map-layer="standard">Standard</button>
+                    <button class="map-layer" type="button" data-map-layer="satellite">Satellite</button>
+                    <button class="map-layer" type="button" data-map-layer="terrain">Terrain</button>
+                </div>
+                <form id="mapSearchForm">
+                    <input id="mapSearch" type="search" placeholder="Search place or lat, lon" aria-label="Search location" />
+                    <button class="map-toolbar-button" type="submit">Search</button>
+                </form>
+                <div class="map-action-group">
+                    <button id="homeViewButton" class="map-toolbar-button" type="button">Home view</button>
+                    <button id="centerAircraftButton" class="map-toolbar-button" type="button" disabled>Center aircraft</button>
+                    <button id="resetViewButton" class="map-toolbar-button" type="button">Reset / north-up</button>
+                    <button id="fullScreenButton" class="map-toolbar-button" type="button">Full screen</button>
+                </div>
+                <div id="mapSearchMessage" aria-live="polite"></div>
+                <div id="searchResults" aria-live="polite"></div>
+            </div>
+            <div id="mapViewport">
+                <div id="map"></div>
+                <div id="mapLoading">Loading map tiles...</div>
+                <div id="mapControls" aria-label="Map zoom controls">
+                    <button id="zoomInButton" type="button" aria-label="Zoom in">+</button>
+                    <button id="zoomOutButton" type="button" aria-label="Zoom out">−</button>
+                </div>
+                <div id="mapStatusBar">
+                    <span id="vehicleStatus">Disconnected</span>
+                    <span id="networkStatus">Network status unknown</span>
+                    <span id="mapStatus" data-state="info">Loading map...</span>
+                    <span id="aircraftPosition">Aircraft: GPS unavailable</span>
+                    <span id="mapCoordinates">Map: --</span>
+                    <span id="mapZoom">Zoom: --</span>
+                    <span>Search: Nominatim / OpenStreetMap</span>
+                </div>
+            </div>
+        </main>
+    </div>
+    <div id="cesiumContainer" style="height: 50%; display: none;"></div>
+    <script>
+        var MAP_PROVIDER_CONFIG = window.GARUDA_MAP_PROVIDER_CONFIG || {
+            satellite: {
+                url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+                attribution: "Tiles &copy; Esri | Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community",
+                maxNativeZoom: 19
+            },
+            terrain: {
+                url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+                subdomains: "abc",
+                attribution: 'Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)',
+                maxNativeZoom: 17
+            },
+            geocoderUrl: "https://nominatim.openstreetmap.org/search"
+        };
+        var GarudaMap = (function () {
+            var homeCenter = [20.5937, 78.9629];
+            var homeZoom = 5;
+            var flightZoom = 18;
+            var maxHistory = 200;
+            var standardTileUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+            var standardAttribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+            var map;
+            var tileLayers = {};
+            var providerSettings = {};
+            var failedProviders = {};
+            var activeLayerName = null;
+            var aircraftMarker = null;
+            var historyLine = null;
+            var history = [];
+            var missionMarkers;
+            var missionRoute;
+            var connected = false;
+            var gpsAvailable = false;
+            var receivedGps = false;
+            var followAircraft = true;
+            var lastSearchTime = 0;
+
+            function byId(id) { return document.getElementById(id); }
+            function online() { return window.navigator.onLine !== false; }
+            function setText(id, text) {
+                var element = byId(id);
+                if (element) element.textContent = text;
+            }
+            function setStatus(text, state) {
+                var element = byId("mapStatus");
+                if (element) {
+                    element.textContent = text;
+                    element.setAttribute("data-state", state || "info");
+                }
+            }
+            function validCoordinate(lat, lng) {
+                return isFinite(lat) && isFinite(lng) &&
+                    lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+            }
+            function formatCoordinate(value) { return Number(value).toFixed(6); }
+            function updateReadout(point) {
+                if (!point) point = map.getCenter();
+                setText("mapCoordinates", "Map: " + formatCoordinate(point.lat) + ", " + formatCoordinate(point.lng));
+                setText("mapZoom", "Zoom: " + map.getZoom());
+            }
+            function updateAircraftStatus() {
+                var button = byId("centerAircraftButton");
+                if (button) button.disabled = !gpsAvailable;
+                if (!connected) setText("aircraftPosition", "Aircraft: disconnected");
+                else if (!gpsAvailable) setText("aircraftPosition", "Aircraft: GPS unavailable");
+            }
+            function isLocalProvider(provider) {
+                var url = provider && provider.url ? provider.url.toLowerCase() : "";
+                return url.indexOf("http://localhost") === 0 || url.indexOf("https://localhost") === 0 ||
+                    url.indexOf("http://127.0.0.1") === 0 || url.indexOf("https://127.0.0.1") === 0;
+            }
+            function updateLayerButtons() {
+                var names = ["standard", "satellite", "terrain"];
+                for (var i = 0; i < names.length; i++) {
+                    var name = names[i];
+                    var button = document.querySelector('[data-map-layer="' + name + '"]');
+                    var provider = providerSettings[name];
+                    if (!button) continue;
+                    button.disabled = !tileLayers[name] || !!failedProviders[name] ||
+                        (!online() && !isLocalProvider(provider));
+                    button.className = name === activeLayerName ? "map-layer active" : "map-layer";
+                    button.title = !tileLayers[name] ? "Provider not configured" :
+                        (failedProviders[name] ? "Provider unavailable; reload to retry" :
+                            (!online() && !isLocalProvider(provider) ? "Online provider unavailable while offline" : ""));
+                }
+            }
+            function showLoading(show) {
+                var element = byId("mapLoading");
+                if (element) element.style.display = show ? "block" : "none";
+            }
+            function monitorLayer(name, layer) {
+                layer.on("loading", function () {
+                    if (activeLayerName === name) {
+                        showLoading(true);
+                        setStatus("Loading " + name + " map tiles...", "loading");
+                    }
+                });
+                layer.on("load", function () {
+                    if (activeLayerName === name) {
+                        showLoading(false);
+                        setStatus(name.charAt(0).toUpperCase() + name.slice(1) + " map ready", "ready");
+                    }
+                });
+                layer.on("tileerror", function () {
+                    if (failedProviders[name]) return;
+                    failedProviders[name] = true;
+                    showLoading(false);
+                    if (activeLayerName === name && map.hasLayer(layer)) {
+                        map.removeLayer(layer);
+                        activeLayerName = null;
+                    }
+                    updateLayerButtons();
+                    setStatus(name.charAt(0).toUpperCase() + name.slice(1) +
+                        " provider unavailable. Check connectivity or provider configuration.", "error");
+                });
+            }
+            function addOptionalLayer(name, provider) {
+                if (!provider || typeof provider.url !== "string" || !provider.url.trim() ||
+                    provider.url.indexOf("{z}") < 0 || provider.url.indexOf("{x}") < 0 ||
+                    provider.url.indexOf("{y}") < 0 || typeof provider.attribution !== "string" ||
+                    !provider.attribution.trim()) {
+                    providerSettings[name] = null;
+                    return false;
+                }
+                var maxNativeZoom = parseInt(provider.maxNativeZoom, 10);
+                if (!isFinite(maxNativeZoom) || maxNativeZoom < 0 || maxNativeZoom > 22)
+                    maxNativeZoom = name === "terrain" ? 17 : 19;
+                providerSettings[name] = provider;
+                tileLayers[name] = L.tileLayer(provider.url.trim(), {
+                    attribution: provider.attribution,
+                    subdomains: provider.subdomains || "abc",
+                    maxNativeZoom: maxNativeZoom,
+                    maxZoom: 22,
+                    crossOrigin: true
+                });
+                monitorLayer(name, tileLayers[name]);
+                return true;
+            }
+            function makeAircraftIcon(heading) {
+                return L.divIcon({
+                    className: "aircraft-icon-wrap",
+                    html: '<div class="aircraft-arrow" style="transform:rotate(' + heading + 'deg)"></div>',
+                    iconSize: [32, 32],
+                    iconAnchor: [16, 16]
+                });
+            }
+            function updateAircraftPosition(lat, lng, heading) {
+                lat = Number(lat);
+                lng = Number(lng);
+                heading = Number(heading);
+                if (!connected || !validCoordinate(lat, lng)) {
+                    setGpsUnavailable();
+                    return;
+                }
+                if (!isFinite(heading)) heading = 0;
+                heading = ((heading % 360) + 360) % 360;
+                var point = L.latLng(lat, lng);
+                var firstFix = !receivedGps;
+                gpsAvailable = true;
+                receivedGps = true;
+                if (!aircraftMarker) {
+                    aircraftMarker = L.marker(point, {
+                        icon: makeAircraftIcon(heading),
+                        title: "Aircraft position"
+                    }).addTo(map);
+                } else {
+                    aircraftMarker.setLatLng(point);
+                    aircraftMarker.setIcon(makeAircraftIcon(heading));
+                }
+                history.push(point);
+                if (history.length > maxHistory) history.shift();
+                if (!historyLine) {
+                    historyLine = L.polyline(history, {
+                        color: "#203a70", opacity: 0.75, weight: 4
+                    }).addTo(map);
+                } else historyLine.setLatLngs(history);
+                if (firstFix && followAircraft) map.setView(point, flightZoom);
+                else if (followAircraft) map.panTo(point, { animate: false });
+                setText("aircraftPosition", "Aircraft: " + formatCoordinate(lat) + ", " +
+                    formatCoordinate(lng) + " | Heading: " + Math.round(heading) + "\u00b0");
+                updateAircraftStatus();
+                updateReadout(point);
+            }
+            function setGpsUnavailable() {
+                gpsAvailable = false;
+                if (aircraftMarker && map) {
+                    map.removeLayer(aircraftMarker);
+                    aircraftMarker = null;
+                }
+                updateAircraftStatus();
+            }
+            function setConnectionState(value) {
+                connected = !!value;
+                receivedGps = false;
+                followAircraft = connected;
+                if (!connected) setText("vehicleStatus", "Disconnected");
+                else setText("vehicleStatus", "Connected — waiting for GPS");
+                setGpsUnavailable();
+            }
+            function missionPopup(feature, label, isHome) {
+                var content = document.createElement("div");
+                var title = document.createElement("strong");
+                title.textContent = isHome ? "Home" : "Waypoint " + label;
+                content.appendChild(title);
+                var details = document.createElement("div");
+                details.textContent = "Lat: " + formatCoordinate(feature.lat) +
+                    "  Lon: " + formatCoordinate(feature.lng) +
+                    "  Alt: " + (isFinite(Number(feature.alt)) ? Number(feature.alt).toFixed(1) : "n/a") +
+                    "  Frame: " + (feature.frame === undefined ? "n/a" : feature.frame);
+                content.appendChild(details);
+                return content;
+            }
+            function updateMission(waypoints) {
+                if (!map || !Array.isArray(waypoints)) return;
+                missionMarkers.clearLayers();
+                var route = [];
+                for (var i = 0; i < waypoints.length; i++) {
+                    var feature = waypoints[i];
+                    var lat = Number(feature.lat);
+                    var lng = Number(feature.lng);
+                    if (!validCoordinate(lat, lng)) continue;
+                    var sequence = Number(feature.label);
+                    var isHome = sequence === 0;
+                    var label = isHome ? "H" : (isFinite(sequence) ? String(sequence) : "?");
+                    var marker = L.marker([lat, lng], {
+                        icon: L.divIcon({
+                            className: isHome ? "mission-marker-wrap home" : "mission-marker-wrap",
+                            html: '<span class="mission-marker-label">' + label + "</span>",
+                            iconSize: [30, 34],
+                            iconAnchor: [15, 30]
+                        }),
+                        title: isHome ? "Home" : "Waypoint " + label,
+                        draggable: true
+                    });
+                    marker.bindPopup(missionPopup(feature, label, isHome));
+                    marker.on("dragend", function (event) {
+                        var position = event.target.getLatLng();
+                        byId("latbox").value = formatCoordinate(position.lat);
+                        byId("lngbox").value = formatCoordinate(position.lng);
+                        setText("mapSearchMessage", "Waypoint coordinate: " +
+                            formatCoordinate(position.lat) + ", " + formatCoordinate(position.lng));
+                    });
+                    missionMarkers.addLayer(marker);
+                    route.push([lat, lng]);
+                }
+                missionRoute.setLatLngs(route);
+            }
+            function updateNetworkStatus() {
+                setText("networkStatus", online() ? "Network: online" : "Network: offline");
+                if (!online()) {
+                    if (activeLayerName && tileLayers[activeLayerName] &&
+                        !isLocalProvider(providerSettings[activeLayerName])) {
+                        map.removeLayer(tileLayers[activeLayerName]);
+                        activeLayerName = null;
+                    }
+                    showLoading(false);
+                    setStatus("Offline — tile layer paused; map controls and mission overlays remain available.",
+                        "warning");
+                } else if (!activeLayerName) {
+                    setStatus("Online. Select a map layer to load tiles.", "info");
+                }
+                updateLayerButtons();
+            }
+            function selectLayer(name) {
+                var layer = tileLayers[name];
+                if (!layer) {
+                    setStatus(name.charAt(0).toUpperCase() + name.slice(1) +
+                        " provider is not configured.", "warning");
+                    return;
+                }
+                if (failedProviders[name]) {
+                    setStatus(name.charAt(0).toUpperCase() + name.slice(1) +
+                        " provider is unavailable; reload to retry.", "error");
+                    return;
+                }
+                if (!online() && !isLocalProvider(providerSettings[name])) {
+                    setStatus("Offline. Online providers are paused; map controls remain available.", "warning");
+                    return;
+                }
+                if (activeLayerName && tileLayers[activeLayerName] &&
+                    map.hasLayer(tileLayers[activeLayerName])) {
+                    map.removeLayer(tileLayers[activeLayerName]);
+                }
+                activeLayerName = name;
+                layer.addTo(map);
+                updateLayerButtons();
+                setStatus("Loading " + name + " map...", "loading");
+            }
+            function addSearchResult(location) {
+                var lat = Number(location.lat);
+                var lng = Number(location.lon);
+                if (!validCoordinate(lat, lng)) return;
+                var results = byId("searchResults");
+                var button = document.createElement("button");
+                button.type = "button";
+                button.className = "search-result";
+                button.textContent = location.display_name || formatCoordinate(lat) + ", " + formatCoordinate(lng);
+                button.addEventListener("click", function () {
+                    followAircraft = false;
+                    map.setView([lat, lng], 14);
+                    setText("mapSearchMessage", "Selected coordinates: " +
+                        formatCoordinate(lat) + ", " + formatCoordinate(lng));
+                });
+                results.appendChild(button);
+            }
+            function searchLocation() {
+                var query = byId("mapSearch").value.trim();
+                var results = byId("searchResults");
+                if (results) results.innerHTML = "";
+                if (!query) {
+                    setText("mapSearchMessage", "Enter a place or latitude, longitude.");
+                    return;
+                }
+                var coordinateMatch = query.match(/^\s*(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)\s*$/);
+                if (coordinateMatch) {
+                    var lat = Number(coordinateMatch[1]);
+                    var lng = Number(coordinateMatch[2]);
+                    if (!validCoordinate(lat, lng)) {
+                        setText("mapSearchMessage", "Coordinates are outside the valid range.");
+                        return;
+                    }
+                    followAircraft = false;
+                    map.setView([lat, lng], 14);
+                    setText("mapSearchMessage", "Selected coordinates: " +
+                        formatCoordinate(lat) + ", " + formatCoordinate(lng));
+                    return;
+                }
+                if (!online()) {
+                    setText("mapSearchMessage", "Location search is unavailable while offline.");
+                    return;
+                }
+                var now = new Date().getTime();
+                if (now - lastSearchTime < 1000) {
+                    setText("mapSearchMessage", "Please wait before making another geocoding request.");
+                    return;
+                }
+                lastSearchTime = now;
+                setText("mapSearchMessage", "Searching using Nominatim / OpenStreetMap...");
+                var endpoint = MAP_PROVIDER_CONFIG.geocoderUrl || "https://nominatim.openstreetmap.org/search";
+                var request = new XMLHttpRequest();
+                request.open("GET", endpoint + "?format=jsonv2&limit=5&q=" +
+                    encodeURIComponent(query), true);
+                request.setRequestHeader("Accept", "application/json");
+                request.onreadystatechange = function () {
+                    if (request.readyState !== 4) return;
+                    if (request.status < 200 || request.status >= 300) {
+                        setText("mapSearchMessage", "Location search failed. Check connectivity or geocoder configuration.");
+                        return;
+                    }
+                    var locations;
+                    try { locations = JSON.parse(request.responseText); }
+                    catch (error) {
+                        setText("mapSearchMessage", "Location search returned invalid data.");
+                        return;
+                    }
+                    if (!Array.isArray(locations) || locations.length === 0) {
+                        setText("mapSearchMessage", "No matching locations found.");
+                        return;
+                    }
+                    setText("mapSearchMessage", "Select a result. Search: Nominatim / OpenStreetMap.");
+                    for (var i = 0; i < locations.length; i++) addSearchResult(locations[i]);
+                };
+                request.onerror = function () {
+                    setText("mapSearchMessage", "Location search failed. Check connectivity or geocoder configuration.");
+                };
+                request.send(null);
+            }
+            function initialize() {
+                if (map) return;
+                if (!window.L || !byId("map")) {
+                    setStatus("Leaflet could not be loaded from the local application assets.", "error");
+                    return;
+                }
+                map = L.map("map", {
+                    minZoom: 2, maxZoom: 22, zoomControl: false,
+                    scrollWheelZoom: true, doubleClickZoom: true, touchZoom: true
+                }).setView(homeCenter, homeZoom);
+                providerSettings.standard = { url: standardTileUrl };
+                tileLayers.standard = L.tileLayer(standardTileUrl, {
+                    attribution: standardAttribution,
+                    maxNativeZoom: 19,
+                    maxZoom: 22,
+                    crossOrigin: true
+                });
+                monitorLayer("standard", tileLayers.standard);
+                missionMarkers = L.layerGroup().addTo(map);
+                missionRoute = L.polyline([], { color: "#f0b429", opacity: 0.95, weight: 4 }).addTo(map);
+                map.on("dragstart", function () { followAircraft = false; });
+                map.on("mousemove", function (event) {
+                    setText("mapCoordinates", "Cursor: " + formatCoordinate(event.latlng.lat) +
+                        ", " + formatCoordinate(event.latlng.lng));
+                });
+                map.on("moveend", function () { updateReadout(); });
+                map.on("zoomend", function () { updateReadout(); });
+                var layerButtons = document.querySelectorAll("[data-map-layer]");
+                for (var i = 0; i < layerButtons.length; i++) {
+                    layerButtons[i].addEventListener("click", function () {
+                        selectLayer(this.getAttribute("data-map-layer"));
+                    });
+                }
+                byId("zoomInButton").addEventListener("click", function () { map.zoomIn(); });
+                byId("zoomOutButton").addEventListener("click", function () { map.zoomOut(); });
+                byId("homeViewButton").addEventListener("click", function () {
+                    followAircraft = false;
+                    map.setView(homeCenter, homeZoom);
+                });
+                byId("resetViewButton").addEventListener("click", function () {
+                    followAircraft = false;
+                    map.setView(homeCenter, homeZoom);
+                    setStatus("View reset. Leaflet maps are north-up.", "info");
+                });
+                byId("centerAircraftButton").addEventListener("click", function () {
+                    if (!gpsAvailable || !aircraftMarker) {
+                        setStatus("Aircraft GPS is unavailable.", "warning");
+                        return;
+                    }
+                    followAircraft = true;
+                    map.setView(aircraftMarker.getLatLng(), Math.max(map.getZoom(), flightZoom));
+                });
+                byId("fullScreenButton").addEventListener("click", function () {
+                    var panel = byId("mapPanel");
+                    if (document.fullscreenElement || document.webkitFullscreenElement) {
+                        if (document.exitFullscreen) document.exitFullscreen();
+                        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                    } else if (panel.requestFullscreen) panel.requestFullscreen();
+                    else if (panel.webkitRequestFullscreen) panel.webkitRequestFullscreen();
+                    else setStatus("Full-screen mode is not supported by this browser.", "warning");
+                });
+                byId("mapSearchForm").addEventListener("submit", function (event) {
+                    event.preventDefault();
+                    searchLocation();
+                });
+                addOptionalLayer("satellite", MAP_PROVIDER_CONFIG.satellite);
+                addOptionalLayer("terrain", MAP_PROVIDER_CONFIG.terrain);
+                updateReadout();
+                updateAircraftStatus();
+                updateLayerButtons();
+                if (!tileLayers.satellite || !tileLayers.terrain) {
+                    var missing = [];
+                    if (!tileLayers.satellite) missing.push("Satellite");
+                    if (!tileLayers.terrain) missing.push("Terrain");
+                    setStatus(missing.join(" and ") +
+                        " unavailable: configure a valid tile URL and attribution.", "warning");
+                }
+                if (online()) selectLayer("standard");
+                else updateNetworkStatus();
+                window.addEventListener("online", updateNetworkStatus);
+                window.addEventListener("offline", updateNetworkStatus);
+                window.setTimeout(function () { map.invalidateSize(); }, 100);
+            }
+            return {
+                initialize: initialize,
+                setConnectionState: setConnectionState,
+                setGpsUnavailable: setGpsUnavailable,
+                updateAircraftPosition: updateAircraftPosition,
+                updateMission: updateMission
+            };
+        })();
+    </script>
+    <script>
+        // var viewer = new Cesium.Viewer('cesiumContainer');
+    </script>
+
+    <script>
+        google.charts.load('current', { 'packages': ['corechart'] });
+        google.charts.setOnLoadCallback(drawChart);
+        var options;
+        var data;
+        var chart;
+
+        function drawChart() {
+            data = new google.visualization.DataTable();
+            data.addColumn('date', 'Time');
+            data.addColumn('number', line1item);
+            data.addColumn('number', line2item);
+
+            data.addRows([]);
+
+            options = {
+                title: 'Graph',
+                curveType: 'function',
+                legend: { position: 'top' },
+                hAxis: {
+                    format: 'hh:mm:ss',
+                    gridlines: { count: 15 }
+                },
+                chartArea: { left: '5%', top: '15%', width: '90%', height: '80%' }
+            };
+
+            chart = new google.visualization.LineChart(document.getElementById('curve_chart'));
+
+            chart.draw(data, options);
+
+            setTimeout("redrawchart()", 1000);
+        }
+
+        function addData() {
+            if (data.getNumberOfRows() > 200)
+                data.removeRow(0);
+
+            data.addRows([
+                [new Date(), eval(line1item), eval(line2item)]
+            ]);
+        }
+
+        function redrawchart() {
+            setTimeout("redrawchart()", 1000);
+
+            chart.draw(data, options);
+        }
+    </script>
+
+    <script type="text/javascript">
+
+        var jsilConfig = {
+            printStackTrace: true,
+
+            xna: 4,
+
+            showProgressBar: true,
+
+            winForms: true,
+
+            libraryRoot: "/mav/Libraries/",
+
+            scriptRoot: "/mav/mavlink/",
+
+            fileRoot: "/mav/file/",
+
+            bclMode11: "translated",
+
+            manifests: [
+                "/mav/mavlink/MAVLink.dll"
+            ],
+
+        };
+    </script>
+    <!--
+    <script src="/mav/Libraries/JSIL.js" type="text/javascript"></script>
+    -->
+    <script>
+
+        //runMain();
+
+        //onLoad();
+
+        //JSIL.Initialize();
+
+        //var asm = JSIL.GetAssembly("MAVLink");
+
+        function runMain() {
+
+            //################################################
+            try {
+                var host = "ws://" + window.location.hostname + ":56781/websocket/raw";
+                if (window.location.hostname == "")
+                    host = "ws://localhost:56781/websocket/raw";
+                socket2 = new WebSocket(host);
+                //log('WebSocket - status '+socket.readyState);
+                socket2.onopen = function (msg) { document.getElementById("serverStatus").innerHTML = "onopen"; };
+                socket2.onmessage = function (msg) {
+                    var reader = new FileReader();
+                    reader.addEventListener("loadend", function () {
+
+                        var m = new MAVLink();
+                        var buf = Buffer.from(this.result);
+                        var msg2 = m.parseBuffer(buf);
+
+                        //var packet = new asm.MAVLink_MAVLinkMessage(new Uint8Array(this.result));
+
+                        document.getElementById("message").innerHTML = msg2[0].name + '';
+
+                    });
+                    reader.readAsArrayBuffer(msg.data);
+                };
+                socket2.onerror = function (msg) {
+                    document.getElementById("serverStatus").innerHTML = "Error: " + msg.data;
+                };
+                socket2.onclose = function (msg) {
+                    document.getElementById("serverStatus").innerHTML = "Disconnected - status " + this.readyState;
+                    setTimeout("runMain()", 1000);
+                };
+            } catch (ex) {
+                if (window.console) console.log(exception);
+                document.getElementById("serverStatus").innerHTML = ex;
+            }
+
+            //############################################################
+            //var test = new asm.MAVLink();
+
+            //var test2 = new asm.MAVLink_MAVLinkMessage();
+
+            //var parse = new asm.MAVLink_MavlinkParse();
+        }
+    </script>
+</body>
+</html>

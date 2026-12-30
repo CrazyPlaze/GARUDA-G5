@@ -1,0 +1,182 @@
+{
+  "lib/gstreamer-1.0/gstapp.dll": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "cda81fcd0e2ccba5a2158fa18767fc0d2a913b7d40374c964cc264b9c13df3a0"
+  },
+  "bin/gstreamer-1.0-0.dll": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "87b7c83e8b32a8b7cf01cddf89050a31876282334f54880ab2f9c0452f498271"
+  },
+  "bin/gmodule-2.0-0.dll": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "2178864cfe8de39e9a49db14cffdd2c7f776bd6b7f2e5f1c2bc2dc3e560d623b"
+  },
+  "bin/glib-2.0-0.dll": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "d0ac72ae4c3b204742c56b5d9c1b74428b04ec9445bc67a5db54c8800010ec10"
+  },
+  "bin/pcre2-8-0.dll": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "a20dd98a455b5bd6600e2114bac68dd974540a0b29b107b39448d5a103df5866"
+  },
+  "bin/intl-8.dll": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "1aff8185477a49b715e86e92b9d355f8b07b2050769f7093a2089af19cc0274c"
+  },
+  "bin/gobject-2.0-0.dll": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "b43379235ef702d08c80108a6171434c3792f1ecdf843226127be26e3bed0a65"
+  },
+  "bin/ffi-7.dll": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "4ecf5f88b179103206f5b49e8a425bd489124b46c90dbdf489b147119b96c558"
+  },
+  "bin/gstapp-1.0-0.dll": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "46c223bba1dfc54e49092622ede63f3a42b4f727c9f1eafee21701fbba049b92"
+  },
+  "bin/gstbase-1.0-0.dll": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "040164d15e312d3b561fbf22eaffcf6830ee9f57c92b9517e6f9ed26f963db98"
+  },
+  "lib/gstreamer-1.0/gstjpegformat.dll": {
+    "wheel": "gstreamer_plugins-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "777e56f374751c8d39bbe7814bfe1fca0c1d6d1b575d64d22fc4844c717fae8b"
+  },
+  "bin/gsttag-1.0-0.dll": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "e118d2560ca61fcd95faa95fb7dc96642cc1428f2f75aeff42a9b96cb3897172"
+  },
+  "bin/z-1.dll": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "d8658da4c813cc6b616ad7bbe315c246929179ae5baa07ac8b76df89040b0fca"
+  },
+  "bin/gstvideo-1.0-0.dll": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "4bbcec3ac18943685792e21910e1878bfc61ecc165b64daf5341b9fff9f216af"
+  },
+  "bin/orc-0.4-0.dll": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "5ff631a8a3117c112f7a82ecc02b24670444761445f6076ca5c5eb96fdae4caf"
+  },
+  "bin/gstcodecparsers-1.0-0.dll": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "d524bba987b7652814792b8df5976805df833521954693c672179a8b53b974eb"
+  },
+  "lib/gstreamer-1.0/gstjpeg.dll": {
+    "wheel": "gstreamer_plugins-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "bf793c8fb781407254a52f0d93b23565870aa502c95f51f0ac732fc067c7110d"
+  },
+  "bin/jpeg8.dll": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "99c91057112d48ffe533f2d31e2b7c43c40e06e72a39f3f25d01641476ac1d3b"
+  },
+  "lib/gstreamer-1.0/gstlibav.dll": {
+    "wheel": "gstreamer_plugins-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "a705f0438f8aa7584386b4d30c2bd922025461b844a648ebe86b51c8850f8c2d"
+  },
+  "bin/gstpbutils-1.0-0.dll": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "59eaa002a9092a5033cfa0990a2133bc327e3e366d1cb2e3b191b1ea5231d57b"
+  },
+  "bin/gstaudio-1.0-0.dll": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "337878a9a20873e3a20bb22660a20656b373807faa42557c4f3e1a55763e4505"
+  },
+  "bin/avutil-59.dll": {
+    "wheel": "gstreamer_plugins_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "ab9812715737d7d43c9d6a3ba1517caf46eceff2bb94b5076d996bfe5ceef236"
+  },
+  "bin/avformat-61.dll": {
+    "wheel": "gstreamer_plugins_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "cba1cea35a655361044fbbb10d8b686d62eac15e28e3bed47e6502e7ea678143"
+  },
+  "bin/bz2.dll": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "9e077a4168b07c007c3045f42d47fb26d68f8db97dff3ea3645fe37e31a2aa3d"
+  },
+  "bin/avcodec-61.dll": {
+    "wheel": "gstreamer_plugins_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "333570defc094e5af84a7886eac6f906e74ad085d6e5c71c1847b20977ed1c92"
+  },
+  "bin/swresample-5.dll": {
+    "wheel": "gstreamer_plugins_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "58f851717d486a54e1c5443d07d3488ee2a346a59bc8d917ca7b286278bae887"
+  },
+  "bin/avfilter-10.dll": {
+    "wheel": "gstreamer_plugins_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "b14df5989a6dd80f0300c1ce6c42c1ada53189f4a47d123d667c6e76ca695390"
+  },
+  "bin/swscale-8.dll": {
+    "wheel": "gstreamer_plugins_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "1f80a2c972a9f1322bdc71fd0cb8a5fd8a295db76c7e35fb74d1e83be3894957"
+  },
+  "lib/gstreamer-1.0/gstvideoparsersbad.dll": {
+    "wheel": "gstreamer_plugins-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "385d73ca995b9dba1c4edf4a097aa7bbdb7f25a3846310bf776a80b99b1a2f2f"
+  },
+  "lib/gstreamer-1.0/gstvideoconvertscale.dll": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "de9b0d7697f2095f1d221b7842b09dc586500c7eb02a379697301143e9836816"
+  },
+  "lib/gstreamer-1.0/gsttypefindfunctions.dll": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "71e8adcb7c9d68fdf3a31a6bbbcb39540d3a5aec1be4e8be2d9d1e04fddd1a52"
+  },
+  "bin/gio-2.0-0.dll": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "37c13fbe3516e5d8e7d9816550a2e313f86a4e161b06c6561312d060c9c6faf8"
+  },
+  "lib/gstreamer-1.0/gstudp.dll": {
+    "wheel": "gstreamer_plugins-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "d52dd53014d935f9e3e2cf77a50130583305bbe6b537b99bf4171ef933189722"
+  },
+  "bin/gstnet-1.0-0.dll": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "1304b4808c28004f82546e7c96c062cba706a3a075769bc56f0e0c56aacd5866"
+  },
+  "lib/gstreamer-1.0/gsttcp.dll": {
+    "wheel": "gstreamer_plugins-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "84c2f758e3af68231641850ae4e88abe4fcd3e149488779eea5d8529a5fefaa9"
+  },
+  "lib/gstreamer-1.0/gstrtpmanager.dll": {
+    "wheel": "gstreamer_plugins-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "225692fb89a1de6bd89cecee403791e9c697c2e37cf74715f623a13822d1ce25"
+  },
+  "bin/gstrtp-1.0-0.dll": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "997bd0fb1d704209051ad3e5c94ca0732ba6f402d49d9af63f43362a8368ff97"
+  },
+  "lib/gstreamer-1.0/gstrtp.dll": {
+    "wheel": "gstreamer_plugins-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "b2743875efcdd4f3ae1cd1587175fb456328c1045ec44114ff15539ba788ad07"
+  },
+  "lib/gstreamer-1.0/gstrtsp.dll": {
+    "wheel": "gstreamer_plugins-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "2ad88bd0924d8996c0786a66a12a5eec5b1f8e04fbc63eaae66a44d51edee0a6"
+  },
+  "bin/gstsdp-1.0-0.dll": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "170428cec90d172893ec827ee988d972abed62bb8bad054bb0aaaeca4124120e"
+  },
+  "bin/gstrtsp-1.0-0.dll": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "71cbd92580bcfefd3c6071878c54f5cd961c91fbae2419330b6785f02c09368b"
+  },
+  "lib/gstreamer-1.0/gstplayback.dll": {
+    "wheel": "gstreamer_plugins-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "af4a172b33c18dc5bd0838d12be25c3d85bd1f28d75f2c112397ac79e7b77a04"
+  },
+  "lib/gstreamer-1.0/gstcoreelements.dll": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "45ace495e62849a50ea2c9116fb8da2533b499ae34988ca8eff5a627fc48bf26"
+  },
+  "libexec/gstreamer-1.0/gst-plugin-scanner.exe": {
+    "wheel": "gstreamer_libs-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "4d494bc05fc46e1e68217a5e17651b161d06729c1ab6b4401223eab140d7673f"
+  },
+  "bin/gst-launch-1.0.exe": {
+    "wheel": "gstreamer_cli-1.28.9-cp39-abi3-win_amd64.whl",
+    "sha256": "002b9ad9fa66a0efe42efadb8fc05f62e46645f2aabd8401362ca4a160624292"
+  }
+}
